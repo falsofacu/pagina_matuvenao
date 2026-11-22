@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Matu Venao - Sorteo RANGA XL</title>
+<!-- Carrusel temporal de 2 placas 4:5 para anunciar el sorteo de entradas de
+     RANGA XL en Instagram: 1) presentación con el arte del show, 2) cómo
+     participar. Cada botón descarga su placa como PNG de 1080 × 1350. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet" crossorigin="anonymous">
+<style>
+  :root {
+    --color-bg: #0e0e10;
+    --color-text: #f2f2f2;
+    --color-muted: #a0a0a5;
+    --color-accent: #f54c2e;
+    --display: 'Bebas Neue', 'Segoe UI', Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    --alto-barra: 56px;
+    --gap: 24px;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+    color: var(--color-text);
+  }
+
+  .barra {
+    height: var(--alto-barra);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    background: #0e0e10;
+    border-bottom: 1px solid #2a2a2e;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  .barra button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: var(--color-accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .barra button:disabled { opacity: 0.6; cursor: wait; }
+
+  .placas {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap);
+    padding: var(--gap);
+    min-height: 0;
+  }
+
+  /* Lienzo 4:5. Medidas en cqw (1% del ancho del lienzo). La grilla del
+     perfil recorta a 3:4, así que lo importante queda lejos de los bordes
+     de arriba y abajo. */
+  .placa {
+    position: relative;
+    flex: none;
+    width: min((100vw - var(--gap) * 3) / 2, (100vh - var(--alto-barra) - var(--gap) * 2) * 4 / 5);
+    aspect-ratio: 4 / 5;
+    container-type: size;
+    overflow: hidden;
+    background: var(--color-bg);
+    text-transform: uppercase;
+  }
+
+  /* Textura de degradé como máscara del texto (igual que .text-gradiente de la web) */
+  .text-gradiente {
+    background-image: url('../img/gradiente.webp');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  html.sin-gradiente .text-gradiente {
+    background-image: none;
+    color: var(--color-accent);
+    -webkit-text-fill-color: var(--color-accent);
+  }
+
+  /* ---------- Placa 1: presentación ---------- */
+
+  /* El arte del show (1920×1080) al 90%, corrido para centrar a Matu: el
+     afiche no llega al borde derecho y ese hueco se funde a negro. El div
+     corta la franja de abajo del afiche (texto y logo del Movie). */
+  .p1-arte {
+    position: absolute;
+    top: 5cqw;
+    left: 0;
+    right: 0;
+    height: 73.3cqw;
+    background: url('../img/portadas/RANGA_XL.png') -66.7cqw 0 / auto 90cqw no-repeat;
+  }
+
+  /* Oscurece arriba (título), funde abajo con el negro de los datos, tapa
+     a la izquierda el borde del logo del afiche y a la derecha el fin del arte */
+  .p1-arte::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.6) 22%, rgba(0, 0, 0, 0) 40%),
+      linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0) 30%),
+      linear-gradient(to right, #000 0%, #000 12%, rgba(0, 0, 0, 0.6) 22%, rgba(0, 0, 0, 0) 36%),
+      linear-gradient(to left, #000 0%, #000 7%, rgba(0, 0, 0, 0) 24%);
+  }
+
+  .placa--p1 { background: #000; }
+
+  .p1-arriba {
+    position: absolute;
+    top: 6cqw;
+    left: 0;
+    right: 0;
+    text-align: center;
+  }
+
+  .p1-titulo {
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 0.82;
+  }
+
+  .p1-titulo-chico {
+    display: block;
+    font-size: 8.4cqw;
+    letter-spacing: 0.8cqw;
+    color: #fff;
+  }
+
+  .p1-titulo-grande {
+    display: block;
+    font-size: 19cqw;
+    letter-spacing: 0.3cqw;
+    filter: drop-shadow(0 0.6cqw 2cqw rgba(0, 0, 0, 0.6));
+  }
+
+  .p1-abajo {
+    position: absolute;
+    left: 7cqw;
+    right: 7cqw;
+    bottom: 6cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Queda sobre la foto: blanco con sombra para que se lea */
+  .p1-para {
+    font-size: 2.6cqw;
+    font-weight: 700;
+    letter-spacing: 0.9cqw;
+    color: #fff;
+    text-shadow: 0 0 1.4cqw #000, 0 0.2cqw 0.6cqw #000;
+  }
+
+  .logo {
+    width: 26cqw;
+    height: auto;
+    margin-top: 1.4cqw;
+  }
+
+  .p1-fecha {
+    margin-top: 1.6cqw;
+    font-family: var(--display);
+    font-size: 8cqw;
+    line-height: 0.9;
+    letter-spacing: 0.4cqw;
+    color: #fff;
+  }
+
+  .p1-lugar {
+    margin-top: 1cqw;
+    font-size: 2.4cqw;
+    font-weight: 700;
+    letter-spacing: 0.6cqw;
+    color: var(--color-muted);
+  }
+
+  .deslizar {
+    margin-top: 3.6cqw;
+    padding: 1.3cqw 3.6cqw;
+    border-radius: 999px;
+    background: #fff;
+    color: #000;
+    font-size: 2.4cqw;
+    font-weight: 900;
+    letter-spacing: 0.5cqw;
+  }
+
+  /* ---------- Placa 2: cómo participar ---------- */
+
+  .placa--p2 {
+    background: var(--color-bg) url('../reels-final/bg.png') center / cover no-repeat;
+  }
+
+  .p2-contenido {
+    position: absolute;
+    inset: 12cqw 9cqw 10cqw;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .p2-titulo {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 15cqw;
+    line-height: 0.85;
+    letter-spacing: 0.3cqw;
+  }
+
+  .p2-titulo span {
+    display: block;
+    font-size: 6.4cqw;
+    letter-spacing: 0.8cqw;
+    color: #fff;
+    -webkit-text-fill-color: #fff;
+  }
+
+  .pasos {
+    margin-top: 5cqw;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3.6cqw;
+  }
+
+  .paso {
+    display: grid;
+    grid-template-columns: 11cqw 1fr;
+    align-items: center;
+    gap: 3cqw;
+  }
+
+  .paso-num {
+    font-family: var(--display);
+    font-size: 17cqw;
+    line-height: 0.8;
+    text-align: center;
+  }
+
+  .paso-texto {
+    font-size: 4.4cqw;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+  }
+
+  .paso-texto small {
+    display: block;
+    margin-top: 1.6cqw;
+    font-size: 2cqw;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.05cqw;
+    white-space: nowrap;
+    color: var(--color-muted);
+  }
+
+  /* Fecha del sorteo: una sola frase en blanco sólido sobre franja oscura */
+  .p2-sorteo {
+    margin-top: auto;
+    padding: 3.2cqw 4cqw 3.6cqw;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 0.8cqw solid var(--color-accent);
+    border-radius: 2cqw;
+    background: rgba(0, 0, 0, 0.75);
+    text-align: center;
+  }
+
+  .p2-sorteo-label {
+    font-size: 2.6cqw;
+    font-weight: 700;
+    letter-spacing: 0.8cqw;
+    color: var(--color-muted);
+  }
+
+  .p2-sorteo-fecha {
+    margin-top: 1.2cqw;
+    font-family: var(--display);
+    font-size: 8.4cqw;
+    line-height: 1;
+    letter-spacing: 0.3cqw;
+    white-space: nowrap;
+    color: #fff;
+  }
+
+  .p2-sorteo-fecha span { color: var(--color-accent); }
+</style>
+<script>
+  (function () {
+    const img = new Image();
+    img.onerror = () => document.documentElement.classList.add('sin-gradiente');
+    img.src = '../img/gradiente.webp';
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+</head>
+<body>
+
+<div class="barra">
+  <button type="button" data-placa="placa-1" data-archivo="sorteo-1-presentacion.png">Descargar 1</button>
+  <button type="button" data-placa="placa-2" data-archivo="sorteo-2-como-participar.png">Descargar 2</button>
+  <span id="estado">PNG de 1080 × 1350 px</span>
+</div>
+
+<div class="placas">
+  <main class="placa placa--p1" id="placa-1">
+    <div class="p1-arte"></div>
+
+    <header class="p1-arriba">
+      <h1 class="p1-titulo">
+        <span class="p1-titulo-chico">Sorteamos</span>
+        <span class="p1-titulo-grande text-gradiente">4 entradas</span>
+      </h1>
+    </header>
+
+    <footer class="p1-abajo">
+      <div class="p1-para">Para el cierre de ciclo</div>
+      <img class="logo" src="ranga-xl.png" alt="RANGA XL">
+      <div class="p1-fecha"><span class="text-gradiente">20</span> de noviembre</div>
+      <div class="p1-lugar">Teatro Movie · Montevideo</div>
+      <div class="deslizar">Deslizá para participar →</div>
+    </footer>
+  </main>
+
+  <main class="placa placa--p2" id="placa-2">
+    <div class="p2-contenido">
+      <h2 class="p2-titulo text-gradiente">
+        <span>¿Cómo</span>
+        participar?
+      </h2>
+
+      <ol class="pasos">
+        <li class="paso">
+          <span class="paso-num text-gradiente">1</span>
+          <span class="paso-texto">Seguime en esta cuenta</span>
+        </li>
+        <li class="paso">
+          <span class="paso-num text-gradiente">2</span>
+          <span class="paso-texto">Dale like a esta publicación</span>
+        </li>
+        <li class="paso">
+          <span class="paso-num text-gradiente">3</span>
+          <span class="paso-texto">
+            Etiquetá en los comentarios a quien quieras llevar
+            <small>Mientras más amigos etiquetes, más chances tenés</small>
+          </span>
+        </li>
+      </ol>
+
+      <div class="p2-sorteo">
+        <div class="p2-sorteo-label">Sorteamos el</div>
+        <div class="p2-sorteo-fecha">Domingo <span>1</span> de noviembre</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  const ANCHO_PNG = 1080;
+  const ALTO_PNG = 1350;
+  const estado = document.getElementById('estado');
+  const botones = document.querySelectorAll('[data-placa]');
+
+  function descargar(boton) {
+    if (!window.htmlToImage) {
+      estado.textContent = 'No se pudo cargar el generador de PNG (¿sin internet?).';
+      return;
+    }
+    const placa = document.getElementById(boton.dataset.placa);
+    botones.forEach((b) => { b.disabled = true; });
+    estado.textContent = 'Generando PNG…';
+    // canvas fijo: con pixelRatio el redondeo daba 1079 px de ancho
+    htmlToImage.toPng(placa, {
+      pixelRatio: 1,
+      canvasWidth: ANCHO_PNG,
+      canvasHeight: ALTO_PNG,
+    })
+      .then((url) => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = boton.dataset.archivo;
+        a.click();
+        estado.textContent = 'PNG de 1080 × 1350 px';
+      })
+      .catch(() => {
+        estado.textContent = 'Error al generar el PNG.';
+      })
+      .finally(() => {
+        botones.forEach((b) => { b.disabled = false; });
+      });
+  }
+
+  botones.forEach((b) => b.addEventListener('click', () => descargar(b)));
+})();
+</script>
+</body>
+</html>
