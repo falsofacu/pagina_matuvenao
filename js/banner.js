@@ -170,10 +170,28 @@
 
   function next() { goTo(current + 1); }
 
+  // Mientras el mouse está sobre un botón del banner, el auto-scroll se
+  // pausa para que el slide no se vaya justo cuando el usuario va a clickear.
+  let sobreBoton = false;
+
   function resetTimer() {
     clearInterval(timer);
-    if (slides.length > 1) timer = setInterval(next, 6000);
+    if (slides.length > 1 && !sobreBoton) timer = setInterval(next, 6000);
   }
+
+  slider.addEventListener('mouseover', (e) => {
+    if (!sobreBoton && e.target.closest('.hero-boton')) {
+      sobreBoton = true;
+      clearInterval(timer);
+    }
+  });
+  slider.addEventListener('mouseout', (e) => {
+    const boton = e.target.closest('.hero-boton');
+    if (boton && !boton.contains(e.relatedTarget)) {
+      sobreBoton = false;
+      resetTimer();
+    }
+  });
 
   function indiceVisible() {
     const centro = slider.scrollLeft + slider.clientWidth / 2;
