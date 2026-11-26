@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Matu Venao - Portadas cierre de año</title>
+<!-- Generador de las portadas del slider de la web (img/banner/).
+     Slide 1: agradecimiento por el año / RANGA XL.
+     Slide 2: todos los videos del año están en YouTube (vuelve en abril).
+     Cada slide tiene versión A (PC, 1920 × 930, igual que el banner anterior)
+     y B (celular, 1080 × 1350). Los botones descargan cada PNG: se guardan en
+     img/banner/ con el nombre que dice el botón (1A.png, 1B.png, 2A.png, 2B.png).
+     Con ?solo=1A (o 1B, 2A, 2B) se ve una sola placa a tamaño real, sin barra:
+     sirve para sacarle captura con Chrome headless. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet" crossorigin="anonymous">
+<style>
+  :root {
+    --color-text: #f2f2f2;
+    --color-muted: #a0a0a5;
+    --color-accent: #f54c2e;
+    --display: 'Bebas Neue', 'Segoe UI', Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #1a1a1d;
+    font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+    color: var(--color-text);
+  }
+
+  .barra {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 12px 16px;
+    background: #0e0e10;
+    border-bottom: 1px solid #2a2a2e;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  .barra button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: var(--color-accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .barra button:disabled { opacity: 0.6; cursor: wait; }
+
+  .galeria {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 32px 16px 64px;
+  }
+
+  .etiqueta {
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .item { width: 100%; display: flex; flex-direction: column; align-items: center; }
+
+  /* ---------- PLACAS ---------- */
+  /* Medidas en cqw/cqh (1% del ancho/alto de la placa): el PNG sale igual
+     sea cual sea el tamaño en pantalla. */
+  .placa {
+    position: relative;
+    container-type: size;
+    overflow: hidden;
+    background: #000;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .placa--a { width: min(100%, 1200px); aspect-ratio: 1920 / 930; }
+  .placa--b { width: min(100%, 480px); aspect-ratio: 1080 / 1350; }
+
+  /* Modo ?solo=: una placa a tamaño real y nada más */
+  body.solo { background: #000; }
+  body.solo .barra,
+  body.solo .etiqueta,
+  body.solo .item:not(.elegido) { display: none; }
+  body.solo .galeria { padding: 0; gap: 0; align-items: flex-start; }
+  body.solo .placa--a { width: 1920px; }
+  body.solo .placa--b { width: 1080px; }
+
+  /* Foto a color, a sangre (ocupa toda la placa) */
+  .foto {
+    position: absolute;
+    max-width: none;
+    filter: saturate(1.08) contrast(1.05);
+  }
+
+  /* Degradé negro encima de la foto para que se lea el texto */
+  .sombra { position: absolute; inset: 0; }
+
+  .text-gradiente {
+    background-image: url('../img/gradiente_high.webp');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  html.sin-gradiente .text-gradiente {
+    background-image: none;
+    color: var(--color-accent);
+    -webkit-text-fill-color: var(--color-accent);
+  }
+
+  .bebas {
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 0.86;
+    white-space: nowrap;
+  }
+
+  /* Volanta tipo "NUEVA FUNCIÓN" del banner anterior: texto con rayitas */
+  .volanta {
+    display: flex;
+    align-items: center;
+    gap: 1.4cqw;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .volanta::before,
+  .volanta::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  /* Sombra suave a todo el texto para que se lea sobre la foto */
+  .bloque {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    filter: drop-shadow(0 0.15cqw 0.6cqw rgba(0, 0, 0, 0.8));
+  }
+
+  /* Fila de abajo: logo / divisor / texto (como "MATU VENAO | 20 DE NOVIEMBRE") */
+  .fila { display: flex; align-items: center; }
+
+  .divisor {
+    flex: none;
+    align-self: stretch;
+    background: url('../img/gradiente_high.webp') center / 100% 100%;
+    border-radius: 2px;
+  }
+
+  .logo-ranga { flex: none; height: auto; filter: drop-shadow(0 0 1.2cqw rgba(0, 0, 0, 0.7)); }
+
+  .play { flex: none; height: auto; filter: drop-shadow(0 0.4cqw 1.6cqw rgba(245, 76, 46, 0.35)); }
+
+  /* ---------- SLIDE 1A: GRACIAS (PC) ---------- */
+  .s1a .foto { height: 157.3cqh; left: 0; top: -53.8cqh; }
+  .s1a .sombra {
+    background:
+      linear-gradient(to right, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.5) 36%, rgba(0, 0, 0, 0) 58%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 30%);
+  }
+  .s1a .bloque { left: 6.3cqw; top: 50%; transform: translateY(-50%); width: 45cqw; }
+  .s1a .volanta { font-size: 1.45cqw; letter-spacing: 0.15cqw; margin-bottom: 4.2cqh; }
+  .s1a .gracias { font-size: 15.4cqw; letter-spacing: 0.25cqw; margin-left: -0.4cqw; }
+  .s1a .sub { font-size: 4.62cqw; letter-spacing: 0.1cqw; margin-top: 1.6cqh; }
+  .s1a .fila { gap: 2.2cqw; margin-top: 7cqh; }
+  .s1a .logo-ranga { width: 10.2cqw; }
+  .s1a .divisor { width: 3px; }
+  .s1a .fila-texto { font-size: 2.9cqw; letter-spacing: 0.1cqw; line-height: 1; }
+
+  /* ---------- SLIDE 1B: GRACIAS (CELULAR) ---------- */
+  /* Título arriba (sobre el techo oscuro del teatro), Matu en el medio y la
+     fila de RANGA XL abajo, sobre el público */
+  .s1b .foto { height: 116.7cqh; left: -86.1cqw; top: -16.7cqh; }
+  .s1b .sombra {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.25) 36%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0) 66%, rgba(0, 0, 0, 0.8) 100%);
+  }
+  .s1b .bloque { left: 8cqw; right: 8cqw; top: 5cqh; bottom: 4.5cqh; align-items: center; text-align: center; }
+  .s1b .volanta { align-self: stretch; font-size: 2.9cqw; letter-spacing: 0.3cqw; margin-bottom: 2.4cqh; }
+  .s1b .gracias { font-size: 27cqw; letter-spacing: 0.4cqw; }
+  .s1b .sub { font-size: 8.15cqw; letter-spacing: 0.15cqw; margin-top: 1cqh; }
+  .s1b .fila { gap: 4cqw; margin-top: auto; text-align: left; }
+  .s1b .logo-ranga { width: 19cqw; }
+  .s1b .divisor { width: 3px; }
+  .s1b .fila-texto { font-size: 5.6cqw; letter-spacing: 0.15cqw; line-height: 1; }
+
+  /* ---------- SLIDE 2A: YOUTUBE (PC) ---------- */
+  /* La foto se agranda y se sube para que no se vea la pantalla de arriba */
+  .s2a .foto { height: 145.2cqh; left: -22.7cqw; top: -32.3cqh; }
+  .s2a .sombra {
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.5) 40%, rgba(0, 0, 0, 0) 60%);
+  }
+  .s2a .bloque { left: 48cqw; top: 50%; transform: translateY(-50%); width: 45cqw; }
+  .s2a .volanta { font-size: 1.45cqw; letter-spacing: 0.15cqw; margin-bottom: 4.2cqh; }
+  .s2a .linea1 { font-size: 5.1cqw; letter-spacing: 0.1cqw; }
+  .s2a .linea2 { font-size: 5.1cqw; letter-spacing: 0.1cqw; margin-top: 0.6cqh; }
+  .s2a .youtube { font-size: 15cqw; letter-spacing: 0.3cqw; margin-top: 1.2cqh; margin-left: -0.3cqw; }
+  .s2a .fila { gap: 2.2cqw; margin-top: 6cqh; }
+  .s2a .play { width: 7.6cqw; }
+  .s2a .divisor { width: 3px; }
+  .s2a .fila-texto { font-size: 2.9cqw; letter-spacing: 0.1cqw; line-height: 1; }
+
+  /* ---------- SLIDE 2B: YOUTUBE (CELULAR) ---------- */
+  .s2b .foto { height: 116.7cqh; left: -51.1cqw; top: -25.9cqh; }
+  .s2b .sombra {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0.85) 45%, #000 72%);
+  }
+  .s2b .bloque { left: 8cqw; right: 8cqw; bottom: 6.5cqh; align-items: center; text-align: center; }
+  .s2b .volanta { align-self: stretch; font-size: 2.9cqw; letter-spacing: 0.3cqw; margin-bottom: 2.4cqh; }
+  .s2b .linea1 { font-size: 10.6cqw; letter-spacing: 0.15cqw; }
+  .s2b .linea2 { font-size: 10.6cqw; letter-spacing: 0.15cqw; margin-top: 0.4cqh; }
+  .s2b .youtube { font-size: 26cqw; letter-spacing: 0.5cqw; margin-top: 0.8cqh; }
+  .s2b .fila { gap: 4cqw; margin-top: 3.4cqh; text-align: left; }
+  .s2b .play { width: 13cqw; }
+  .s2b .divisor { width: 3px; }
+  .s2b .fila-texto { font-size: 5.6cqw; letter-spacing: 0.15cqw; line-height: 1; }
+
+  /* En la web, encima de esta fila va un botón de verdad que abre YouTube
+     (js/banner.js + data/config.json → banner.botones). Por eso en el PNG la
+     fila queda invisible pero ocupando su lugar. */
+  .s2a .fila, .s2b .fila { visibility: hidden; }
+</style>
+<script>
+  (function () {
+    const img = new Image();
+    img.onerror = () => document.documentElement.classList.add('sin-gradiente');
+    img.src = '../img/gradiente_high.webp';
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+</head>
+<body>
+
+<!-- Botón de play genérico con el degradé de la web (se reutiliza en 2A y 2B) -->
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+  <defs>
+    <linearGradient id="grad-play" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f54c2e"/>
+      <stop offset="1" stop-color="#ffb48a"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="barra">
+  <button type="button" data-descargar="1A" disabled>Descargar 1A.png</button>
+  <button type="button" data-descargar="1B" disabled>Descargar 1B.png</button>
+  <button type="button" data-descargar="2A" disabled>Descargar 2A.png</button>
+  <button type="button" data-descargar="2B" disabled>Descargar 2B.png</button>
+  <span id="estado">Cargando tipografía…</span>
+</div>
+
+<div class="galeria">
+
+  <!-- ===== 1A ===== -->
+  <div class="item" data-id="1A">
+    <p class="etiqueta">1A · PC · 1920 × 930</p>
+    <main class="placa placa--a s1a">
+      <img class="foto" src="foto-gracias.jpg" alt="">
+      <div class="sombra"></div>
+      <div class="bloque">
+        <div class="volanta">Cierre de ciclo</div>
+        <div class="bebas gracias text-gradiente">Gracias</div>
+        <div class="bebas sub">por otro año inolvidable</div>
+        <div class="fila">
+          <img class="logo-ranga" src="../sorteo/ranga-xl.png" alt="RANGA XL">
+          <div class="divisor"></div>
+          <div class="bebas fila-texto">Fue un hecho gracias a<br><span class="text-gradiente">todos los que nos acompañaron</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== 1B ===== -->
+  <div class="item" data-id="1B">
+    <p class="etiqueta">1B · Celular · 1080 × 1350</p>
+    <main class="placa placa--b s1b">
+      <img class="foto" src="foto-gracias.jpg" alt="">
+      <div class="sombra"></div>
+      <div class="bloque">
+        <div class="volanta">Cierre de ciclo</div>
+        <div class="bebas gracias text-gradiente">Gracias</div>
+        <div class="bebas sub">por otro año inolvidable</div>
+        <div class="fila">
+          <img class="logo-ranga" src="../sorteo/ranga-xl.png" alt="RANGA XL">
+          <div class="divisor"></div>
+          <div class="bebas fila-texto">Fue un hecho<br>gracias a todos<br><span class="text-gradiente">los que nos acompañaron</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== 2A ===== -->
+  <div class="item" data-id="2A">
+    <p class="etiqueta">2A · PC · 1920 × 930</p>
+    <main class="placa placa--a s2a">
+      <img class="foto" src="foto-youtube.jpg" alt="">
+      <div class="sombra"></div>
+      <div class="bloque">
+        <div class="volanta">Nos vemos en abril</div>
+        <div class="bebas linea1">Todos los videos del año</div>
+        <div class="bebas linea2">están en</div>
+        <div class="bebas youtube text-gradiente">YouTube</div>
+        <div class="fila">
+          <svg class="play" viewBox="0 0 100 70" aria-hidden="true">
+            <rect width="100" height="70" rx="18" fill="url(#grad-play)"/>
+            <path d="M40 20 L66 35 L40 50 Z" fill="#fff"/>
+          </svg>
+          <div class="divisor"></div>
+          <div class="bebas fila-texto">Entrá al canal<br><span class="text-gradiente">youtube.com/@matuvenao</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== 2B ===== -->
+  <div class="item" data-id="2B">
+    <p class="etiqueta">2B · Celular · 1080 × 1350</p>
+    <main class="placa placa--b s2b">
+      <img class="foto" src="foto-youtube.jpg" alt="">
+      <div class="sombra"></div>
+      <div class="bloque">
+        <div class="volanta">Nos vemos en abril</div>
+        <div class="bebas linea1">Todos los videos del año</div>
+        <div class="bebas linea2">están en</div>
+        <div class="bebas youtube text-gradiente">YouTube</div>
+        <div class="fila">
+          <svg class="play" viewBox="0 0 100 70" aria-hidden="true">
+            <rect width="100" height="70" rx="18" fill="url(#grad-play)"/>
+            <path d="M40 20 L66 35 L40 50 Z" fill="#fff"/>
+          </svg>
+          <div class="divisor"></div>
+          <div class="bebas fila-texto">Entrá al canal<br><span class="text-gradiente">youtube.com/@matuvenao</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const TAMANOS = { A: [1920, 930], B: [1080, 1350] };
+  const estado = document.getElementById('estado');
+  const botones = document.querySelectorAll('[data-descargar]');
+
+  const solo = new URLSearchParams(location.search).get('solo');
+  if (solo) {
+    document.body.classList.add('solo');
+    const item = document.querySelector(`.item[data-id="${solo.toUpperCase()}"]`);
+    if (item) item.classList.add('elegido');
+  }
+
+  function descargar(id) {
+    if (!window.htmlToImage) {
+      estado.textContent = 'No se pudo cargar el generador de PNG (¿sin internet?).';
+      return;
+    }
+    const placa = document.querySelector(`.item[data-id="${id}"] .placa`);
+    const [ancho, alto] = TAMANOS[id.slice(-1)];
+    botones.forEach((b) => { b.disabled = true; });
+    estado.textContent = `Generando ${id}.png…`;
+    // Canvas fijo (como en /reel-cierre/): con pixelRatio el redondeo
+    // podía dar 1 px de menos.
+    htmlToImage.toPng(placa, { pixelRatio: 1, canvasWidth: ancho, canvasHeight: alto })
+      .then((url) => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${id}.png`;
+        a.click();
+        estado.textContent = `${id}.png listo: guardalo en img/banner/`;
+      })
+      .catch(() => {
+        estado.textContent = 'Error al generar el PNG.';
+      })
+      .finally(() => {
+        botones.forEach((b) => { b.disabled = false; });
+      });
+  }
+
+  botones.forEach((b) => b.addEventListener('click', () => descargar(b.dataset.descargar)));
+
+  document.fonts.ready.then(() => {
+    botones.forEach((b) => { b.disabled = false; });
+    estado.textContent = 'Los PNG van en img/banner/ con el mismo nombre';
+    document.body.dataset.listo = '1';
+  });
+})();
+</script>
+</body>
+</html>

@@ -190,6 +190,43 @@ img { max-width: 100%; display: block; }
 
 .hero-dots .dot.active { background: var(--color-accent); }
 
+/* Botón encima de un slide del banner (ver js/banner.js → banner.botones).
+   Se posiciona en % de la imagen y escala con el ancho de la pantalla. */
+.hero-slide { position: relative; }
+
+.hero-boton {
+  position: absolute;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.75em 1.5em 0.75em 1.2em;
+  border-radius: 999px;
+  background: url('../img/gradiente_high.webp') center / cover, var(--color-accent);
+  color: #fff;
+  font-size: clamp(13px, 1.45vw, 26px);
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 6px 24px rgba(245, 76, 46, 0.4), 0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.hero-boton svg { width: 1.35em; height: 1.35em; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
+
+.hero-boton:hover {
+  transform: translateY(calc(-50% - 2px));
+  box-shadow: 0 10px 30px rgba(245, 76, 46, 0.55), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hero-boton--centrado { transform: translate(-50%, -50%); }
+.hero-boton--centrado:hover { transform: translate(-50%, calc(-50% - 2px)); }
+
+@media (max-width: 768px) {
+  .hero-boton { font-size: clamp(13px, 4vw, 20px); }
+}
+
 /* MARQUEE */
 .marquee {
   background: var(--color-accent);

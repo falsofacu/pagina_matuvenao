@@ -1,5 +1,16 @@
 {
   "sendsToLandingPage": true,
+  "banner": {
+    "links": {},
+    "botones": {
+      "2": {
+        "texto": "Entrá al canal",
+        "url": "https://www.youtube.com/@matuvenao",
+        "pc": { "left": 48, "top": 80.3 },
+        "celular": { "left": 50, "top": 85.5, "centrado": true }
+      }
+    }
+  },
   "youtube": {
     "channelId": "UCvMPTMNp9E1NpOREQd05Pdg",
     "apiKey": "AIzaSyBlq75lafRf6QPd_AevDb6p_Asyi9xYioQ",
