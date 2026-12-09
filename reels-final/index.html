@@ -158,6 +158,15 @@
     white-space: nowrap;
   }
 
+  /* Horario debajo del día (bloque propio para que el degradé lo cubra entero) */
+  .fecha-hora {
+    margin-top: calc(1cqw * var(--k));
+    font-size: calc(3.4cqw * var(--k));
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
   .divisor {
     width: 3px;
     align-self: stretch;
@@ -216,6 +225,7 @@
   }
 
   .fecha--xl .fecha-dia,
+  .fecha--xl .fecha-hora,
   .fecha--xl .fecha-ciudad,
   .fecha--xl .fecha-lugar {
     background: none;
@@ -402,9 +412,7 @@
       const hoy = hoyISO();
       const proximas = fechas
         .filter((f) => f.fecha >= hoy)
-        .sort((a, b) => (a.fecha + (a.hora || '')).localeCompare(b.fecha + (b.hora || '')))
-        // Dos funciones el mismo día se muestran como una sola fecha
-        .filter((f, i, arr) => i === 0 || f.fecha !== arr[i - 1].fecha);
+        .sort((a, b) => (a.fecha + (a.hora || '')).localeCompare(b.fecha + (b.hora || '')));
 
       if (!proximas.length) {
         wrap.innerHTML = '<p class="sin-fechas">Pronto nuevas fechas</p>';
@@ -425,6 +433,11 @@
   let ocultas = new Set();
   try { ocultas = new Set(JSON.parse(localStorage.getItem(CLAVE_LS) || '[]')); } catch (e) {}
 
+  // Cada función se identifica por su id (dos funciones el mismo día van separadas)
+  function claveFecha(f) {
+    return f.id || `${f.fecha} ${f.hora || ''}`;
+  }
+
   function guardar() {
     try { localStorage.setItem(CLAVE_LS, JSON.stringify([...ocultas])); } catch (e) {}
   }
@@ -434,8 +447,8 @@
     lista.innerHTML = todas.map((f) => {
       const [, m, d] = f.fecha.split('-').map(Number);
       return `<label class="check">
-        <input type="checkbox" value="${f.fecha}"${ocultas.has(f.fecha) ? '' : ' checked'}>
-        <span><b>${d} ${MESES[m - 1]}</b> ${f.ciudad}</span>
+        <input type="checkbox" value="${claveFecha(f)}"${ocultas.has(claveFecha(f)) ? '' : ' checked'}>
+        <span><b>${d} ${MESES[m - 1]}${f.hora ? ' · ' + f.hora : ''}</b> ${f.ciudad}</span>
       </label>`;
     }).join('');
     lista.addEventListener('change', (e) => {
@@ -459,7 +472,7 @@
 
   function render() {
     {
-      const proximas = todas.filter((f) => !ocultas.has(f.fecha));
+      const proximas = todas.filter((f) => !ocultas.has(claveFecha(f)));
       if (!proximas.length) {
         wrap.innerHTML = '<p class="sin-fechas">Pronto nuevas fechas</p>';
         return;
@@ -485,7 +498,10 @@
               const esAR = codigoPais(f.pais) === 'AR';
               return `
               <div class="fecha${esXL ? ' fecha--xl' : ''}">
-                <div class="fecha-dia text-gradiente">${d} ${MESES[m - 1]}</div>
+                <div class="fecha-cuando">
+                  <div class="fecha-dia text-gradiente">${d} ${MESES[m - 1]}</div>
+                  ${f.hora ? `<div class="fecha-hora text-gradiente">${f.hora}</div>` : ''}
+                </div>
                 <div class="divisor"></div>
                 <div class="fecha-info">
                   ${f.etiqueta ? `<div class="fecha-etiqueta">${f.etiqueta}</div>` : ''}
